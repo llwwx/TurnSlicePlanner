@@ -62,3 +62,30 @@ class AcceptanceTest(unittest.TestCase):
     def test_largest_suffix_not_greedy_skip(self):
         x = dict(GOOD, budget=9)
         self.assertEqual(analyze(x, ROOT)["summary"]["retained_turns"], 0)
+
+    def test_pinned_repair_requires_entire_suffix(self):
+        x = {
+            "budget": 5,
+            "prefix": [{"id": "sys", "tokens": 2}],
+            "turns": [
+                {"id": "pin", "pinned": True, "messages": [{"id": "a", "tokens": 3}]},
+                {"id": "middle", "messages": [{"id": "b", "tokens": 9}]},
+                {"id": "latest", "messages": [{"id": "c", "tokens": 2}]},
+            ],
+        }
+        r = analyze(x, ROOT)
+        self.assertEqual(r["details"]["lost_pinned"], ["pin"])
+        self.assertEqual(r["details"]["minimum_feasible_budget"], 16)
+        self.assertEqual(r["details"]["additional_tokens_needed"], 11)
+        self.assertTrue(analyze(dict(x, budget=16), ROOT)["ok"])
+
+    def test_overflow_no_turns_with_zero_budget(self):
+        r = analyze({"budget": 0, "prefix": [{"id": "sys", "tokens": 3}], "turns": []}, ROOT)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["details"]["prefix_overflow"], 3)
+        self.assertEqual(r["details"]["additional_tokens_needed"], 3)
+
+    def test_duplicate_message_across_prefix_and_turn_fails(self):
+        x = dict(GOOD, prefix=[{"id": "call", "tokens": 1}])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            analyze(x, ROOT)

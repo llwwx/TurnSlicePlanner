@@ -22,6 +22,8 @@
     ],
     "lost_pinned": [],
     "prefix_overflow": 0,
+    "minimum_feasible_budget": 3,
+    "additional_tokens_needed": 0,
     "feasible": true
   }
 }

@@ -81,4 +81,4 @@ python -m build
 The workflow tests Linux, Windows, and macOS after installing a built wheel. See [CONTRIBUTING](CONTRIBUTING.md).
 No remote services or physical devices are required. Licensed 0BSD.
 
-The `retained_message_ids` list provides the actual message selection, in original order; apply it only if `ok` is true.
+The `retained_message_ids` list provides the actual message selection, in original order; apply it only if `ok` is true. If the plan is infeasible, `minimum_feasible_budget` is the exact cost required to retain the prefix and every pinned turn without splitting or skipping newer turns. `additional_tokens_needed` gives the increase over the supplied budget (zero when feasible).

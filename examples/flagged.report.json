@@ -24,6 +24,8 @@
       "old"
     ],
     "prefix_overflow": 0,
+    "minimum_feasible_budget": 16,
+    "additional_tokens_needed": 5,
     "feasible": false
   }
 }

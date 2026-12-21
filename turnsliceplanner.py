@@ -89,6 +89,11 @@ def analyze(data, base_dir):
             used += n
             cut = i
     lost = [k for k, _, p in turns[:cut] if p]
+    # A pinned turn must be retained with the entire newer suffix. Calculate
+    # the minimum budget that makes the existing policy feasible, not just
+    # the size of the discarded pinned message itself.
+    earliest_pinned = next((i for i, (_, _, p) in enumerate(turns) if p), len(turns))
+    minimum_budget = fixed + sum(n for _, n, _ in turns[earliest_pinned:])
     ok = fixed <= budget and not lost
     return report(
         ok,
@@ -106,6 +111,8 @@ def analyze(data, base_dir):
             + [m["id"] for turn in data["turns"][cut:] for m in turn["messages"]],
             "lost_pinned": lost,
             "prefix_overflow": max(0, fixed - budget),
+            "minimum_feasible_budget": minimum_budget,
+            "additional_tokens_needed": max(0, minimum_budget - budget),
             "feasible": ok,
         },
     )
