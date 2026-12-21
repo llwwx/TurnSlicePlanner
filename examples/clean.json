@@ -1,0 +1,33 @@
+{
+  "budget": 11,
+  "prefix": [
+    {
+      "id": "sys",
+      "tokens": 3
+    }
+  ],
+  "turns": [
+    {
+      "id": "old",
+      "messages": [
+        {
+          "id": "a",
+          "tokens": 5
+        }
+      ]
+    },
+    {
+      "id": "latest",
+      "messages": [
+        {
+          "id": "call",
+          "tokens": 4
+        },
+        {
+          "id": "result",
+          "tokens": 4
+        }
+      ]
+    }
+  ]
+}

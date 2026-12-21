@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "budget": 11,
+    "prefix_tokens": 3,
+    "used_tokens": 11,
+    "retained_turns": 1,
+    "dropped_turns": 1
+  },
+  "details": {
+    "retained": [
+      "latest"
+    ],
+    "dropped": [
+      "old"
+    ],
+    "retained_message_ids": [
+      "sys",
+      "call",
+      "result"
+    ],
+    "lost_pinned": [
+      "old"
+    ],
+    "prefix_overflow": 0,
+    "feasible": false
+  }
+}
