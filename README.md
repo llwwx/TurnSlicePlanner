@@ -1,5 +1,7 @@
 # TurnSlicePlanner
 
+[![CI](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml)
+
 **Keep the newest complete turns without splitting atomic tool blocks.**
 
 ![Actual fixture results](assets/demo.svg)
