@@ -1,18 +1,130 @@
-<h1 align="center">TurnSlicePlanner</h1>
+<div align="center">
 
-<p align="center"><strong>以完整轮次为单位安全规划对话截断。</strong></p>
+<img src="assets/banner.zh-CN.svg" alt="TurnSlicePlanner · 在预算内保留最长完整对话后缀，不拆分工具调用原子轮次" width="100%">
 
-<p align="center">
-  <a href="https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB">
-  <a href="LICENSE"><img alt="License: 0BSD" src="https://img.shields.io/badge/License-0BSD-27A07D"></a>
-</p>
+**在预算内保留最长完整对话后缀，不拆分工具调用原子轮次**
 
-<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
-<p align="center"><img src="assets/demo.svg" alt="真实本地验证结果" width="850"></p>
+[English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml)
 
-## 安装
+[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
+
+</div>
+
+## 为什么用 TurnSlicePlanner
+
+- 工具结果与调用分离。
+- 固定轮次被挤出窗口。
+- 前缀消耗全部词元预算。
+
+<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · minimum_feasible_budget" width="100%">
+
+## 快速开始
+
+在仓库根目录使用 **Python 3.11 或更高版本** 即可运行，只需标准库。
+
+```bash
+python turnsliceplanner.py examples/clean.json
+python -m pip install .
+turnsliceplanner examples/clean.json --json
+```
+
+下一条命令预期返回退出码 1。查看报告即可定位触发复核的原因。
+
+```bash
+turnsliceplanner examples/flagged.json
+```
+
+<img src="assets/demo.zh-CN.svg" alt="TurnSlicePlanner 两组示例的终端输出及退出码 0 和 1" width="100%">
+
+## 工作原理
+
+先预留前缀，再按完整轮次计算可保留的连续后缀。
+
+## 集成示例
+
+### 只改一处，验证判定边界
+
+在内存中修改通过检查的样例，观察判定如何改变。原文件保持不变。
+
+```python
+import json
+from pathlib import Path
+from turnsliceplanner import analyze
+
+path = Path("examples/clean.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["turns"][0]["pinned"] = True
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
+```
+
+预期摘要
+
+```json
+{
+  "budget": 11,
+  "prefix_tokens": 3,
+  "used_tokens": 11,
+  "retained_turns": 1,
+  "dropped_turns": 1
+}
+```
+
+### 持续集成检查
+
+安装后可在流水线中运行通过样例并保存 JSON 报告。将输入路径换成自己的文件即可执行相同检查。
+
+```bash
+turnsliceplanner examples/clean.json --json > report.json
+```
+
+## 输入与输出
+
+下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
+
+| 输入字段 | clean | flagged |
+| --- | --- | --- |
+| `budget` | `11` | `11` |
+| `prefix` | 数组 (1) | 数组 (1) |
+| `turns` | 数组 (2) | 数组 (2) |
+
+报告包含版本 `schema_version`、布尔判定 `ok`、摘要 `summary` 和明细 `details`。以下为两份样例的实测摘要。
+
+| 摘要字段 | clean | flagged |
+| --- | --- | --- |
+| `budget` | `11` | `11` |
+| `prefix_tokens` | `3` | `3` |
+| `used_tokens` | `11` | `11` |
+| `retained_turns` | `1` | `1` |
+| `dropped_turns` | `1` | `1` |
+
+[clean.report.json](examples/clean.report.json) · [flagged.report.json](examples/flagged.report.json)
+
+## 命令行参考
+
+```text
+turnsliceplanner [-h] [--version] [--json] input
+```
+
+使用 `--json` 输出结构化报告，`--version` 查看版本，`-h` 显示帮助。
+
+| 退出码 | 含义 |
+| ---: | --- |
+| 0 | 输入通过了所配置的检查。 |
+| 1 | 输入有效，检查结果需要复核。请查看 `details`。 |
+| 2 | 命令或输入有误。请查看标准错误流后再试。 |
+
+## 适用范围与限制
+
+具体假设和边界条件见下方使用详解。
+
+## 使用详解
+
+### 安装
 
 需要 Python 3.11+；从源码安装：
 
@@ -22,7 +134,7 @@ cd TurnSlicePlanner
 python -m pip install .
 ```
 
-## 解决什么问题？
+### 解决什么问题？
 
 上下文截断不能只保留工具结果、却丢弃对应工具调用，也不能随意在多条消息组成的轮次中间截断。TurnSlicePlanner 在固定前缀之后，计算预算内最长的**连续完整轮次后缀**。
 
@@ -36,7 +148,7 @@ python -m pip install .
 
 **不需要网络、模型调用、分词器、GPU 或额外依赖。** token 数及原子轮次定义由调用方提供。
 
-## 快速开始
+### 快速开始
 
 ```bash
 turnsliceplanner examples/clean.json --json
@@ -90,7 +202,7 @@ turnsliceplanner examples/flagged.json --json
 
 上例是 `details` 字段节选。两份[完整 JSON 报告](examples/)均附在仓库内。
 
-## 输入协议
+### 输入协议
 
 | 字段 | 类型及限制 |
 | --- | --- |
@@ -104,7 +216,7 @@ turnsliceplanner examples/flagged.json --json
 
 调用方需在使用前将工具调用和对应结果组成同一个原子轮次。
 
-## Python 接口
+### Python 接口
 
 ```python
 import json
@@ -121,7 +233,7 @@ else:
 
 只有 `ok=true` 时才能应用 `retained_message_ids`。不可行报告是诊断证据，不是可直接执行的截断方案。
 
-## 退出码与适用边界
+### 退出码与适用边界
 
 | 退出码 | 含义 |
 | --- | --- |
@@ -133,7 +245,7 @@ else:
 
 测试通过枚举候选后缀核验选取结果及最小可行预算。若任务是独立片段的效用选取（不要求保留连续对话后缀），可参考 [ContextKnapsackLab](https://github.com/llwwx/ContextKnapsackLab)。
 
-## 开发与验证
+### 开发与验证
 
 ```bash
 python -m unittest discover -s tests -v
@@ -144,3 +256,23 @@ python -m build
 [GitHub Actions](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml) 验证 Linux、Windows、macOS 上的构建与测试。查看[贡献指南](CONTRIBUTING.md)、[更新记录](CHANGELOG.md)及[开源许可证](LICENSE)。
 
 欢迎提交可独立复现的缺陷与最小测试样例；请勿附带私有数据、密钥或敏感工件。
+
+## 开发验证
+
+仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
+
+```bash
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
+```
+
+[测试](tests/) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
+
+## 许可证
+
+[Zero-Clause BSD (0BSD)](LICENSE)

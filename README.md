@@ -1,18 +1,130 @@
-<h1 align="center">TurnSlicePlanner</h1>
+<div align="center">
 
-<p align="center"><strong>Truncate conversations without breaking complete turns.</strong></p>
+<img src="assets/banner.svg" alt="TurnSlicePlanner · Keep the newest complete turns without splitting atomic tool blocks." width="100%">
 
-<p align="center">
-  <a href="https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB">
-  <a href="LICENSE"><img alt="License: 0BSD" src="https://img.shields.io/badge/License-0BSD-27A07D"></a>
-</p>
+**Keep the newest complete turns without splitting atomic tool blocks.**
 
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
-<p align="center"><img src="assets/demo.svg" alt="Actual local verification results" width="850"></p>
+**English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml)
 
-## Install
+[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
+
+</div>
+
+## Why TurnSlicePlanner?
+
+- A tool result loses its call.
+- A pinned turn falls out of context.
+- A prefix consumes the available tokens.
+
+<img src="assets/concept.svg" alt="Compare clean and flagged examples · minimum_feasible_budget" width="100%">
+
+## Quick start
+
+Run the script directly from the checkout with **Python 3.11+**. The runtime uses only the standard library.
+
+```bash
+python turnsliceplanner.py examples/clean.json
+python -m pip install .
+turnsliceplanner examples/clean.json --json
+```
+
+The next command intentionally exits with code 1. Inspect the report to see why the example needs review.
+
+```bash
+turnsliceplanner examples/flagged.json
+```
+
+<img src="assets/demo.svg" alt="TurnSlicePlanner terminal output for both fixtures, exit codes 0 and 1" width="100%">
+
+## How it works
+
+Keep the newest complete turns without splitting atomic tool blocks.
+
+## Integration
+
+### A single change that triggers review
+
+Modify the passing example in memory. The original file stays intact.
+
+```python
+import json
+from pathlib import Path
+from turnsliceplanner import analyze
+
+path = Path("examples/clean.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["turns"][0]["pinned"] = True
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
+```
+
+Expected summary
+
+```json
+{
+  "budget": 11,
+  "prefix_tokens": 3,
+  "used_tokens": 11,
+  "retained_turns": 1,
+  "dropped_turns": 1
+}
+```
+
+### CI check
+
+After installation, use a passing fixture for the job and save the JSON for inspection. Replace the path with your input to enforce the same check.
+
+```bash
+turnsliceplanner examples/clean.json --json > report.json
+```
+
+## Input and output
+
+The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
+
+| Input field | clean | flagged |
+| --- | --- | --- |
+| `budget` | `11` | `11` |
+| `prefix` | array (1) | array (1) |
+| `turns` | array (2) | array (2) |
+
+The report contains `schema_version`, a boolean `ok`, measures in `summary` and supporting evidence in `details`.
+
+| Summary field | clean | flagged |
+| --- | --- | --- |
+| `budget` | `11` | `11` |
+| `prefix_tokens` | `3` | `3` |
+| `used_tokens` | `11` | `11` |
+| `retained_turns` | `1` | `1` |
+| `dropped_turns` | `1` | `1` |
+
+[clean.report.json](examples/clean.report.json) · [flagged.report.json](examples/flagged.report.json)
+
+## CLI reference
+
+```text
+turnsliceplanner [-h] [--version] [--json] input
+```
+
+Use `--json` for structured output, `--version` for the installed version and `-h` for help.
+
+| Exit | Meaning |
+| ---: | --- |
+| 0 | The input passed the configured check. |
+| 1 | A valid input needs review. Inspect `details`. |
+| 2 | Usage or input error. Read stderr before retrying. |
+
+## Scope and limits
+
+The field guide below describes the assumptions and edge cases for this calculation.
+
+## Field guide
+
+### Install
 
 Requires Python 3.11+. Install from source:
 
@@ -22,7 +134,7 @@ cd TurnSlicePlanner
 python -m pip install .
 ```
 
-## What problem does it solve?
+### What problem does it solve?
 
 Conversation truncation must not retain a tool result while dropping its call, or split a multi-message exchange at an arbitrary token boundary. TurnSlicePlanner plans the longest **contiguous suffix of complete turns** that fits after a permanent prefix.
 
@@ -36,7 +148,7 @@ Conversation truncation must not retain a tool result while dropping its call, o
 
 **No network, model calls, tokenizer, GPU or third-party runtime dependencies.** The caller supplies token counts and constructs complete atomic turns.
 
-## Quick start
+### Quick start
 
 ```bash
 turnsliceplanner examples/clean.json --json
@@ -90,7 +202,7 @@ The [flagged fixture](examples/flagged.json) pins the older turn. It must be kep
 
 The excerpt above is from the actual `details` report. See both [complete JSON reports](examples/).
 
-## Input contract
+### Input contract
 
 | Field | Type and limits |
 | --- | --- |
@@ -104,7 +216,7 @@ The excerpt above is from the actual `details` report. See both [complete JSON r
 
 The application must group tool calls and corresponding results together before calling the planner.
 
-## Python API
+### Python API
 
 ```python
 import json
@@ -121,7 +233,7 @@ else:
 
 Only apply the proposed `retained_message_ids` when `ok` is true. A failed report is diagnostic evidence, not an authorized truncation plan.
 
-## Exit codes and scope
+### Exit codes and scope
 
 | Exit | Meaning |
 | --- | --- |
@@ -133,7 +245,7 @@ The planner does not parse provider-specific chat formats, validate tool-call se
 
 The tests enumerate candidate suffixes to verify selection and minimum-feasible-budget results. For value-based selection of independent chunks (instead of preserving a contiguous conversation suffix), see [ContextKnapsackLab](https://github.com/llwwx/ContextKnapsackLab).
 
-## Development and verification
+### Development and verification
 
 ```bash
 python -m unittest discover -s tests -v
@@ -144,3 +256,23 @@ python -m build
 [GitHub Actions](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml) checks builds and tests on Linux, Windows, and macOS. See [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md), and the [0BSD license](LICENSE).
 
 Issues with reproducible counterexamples are welcome; please do not share private datasets, keys, or sensitive artifacts.
+
+## Development
+
+The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
+
+```bash
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
+```
+
+[Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[Zero-Clause BSD (0BSD)](LICENSE)
