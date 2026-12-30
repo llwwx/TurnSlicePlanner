@@ -1,26 +1,29 @@
-<div align="center">
-
-<img src="assets/banner.zh-CN.svg" alt="TurnSlicePlanner · 在预算内保留最长完整对话后缀，不拆分工具调用原子轮次" width="100%">
-
-**裁剪对话时，避免留下依赖已删除上下文的回答。**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
-
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml)
+
+<img src="assets/banner.zh-CN.svg" alt="TurnSlicePlanner · 保留对话的依赖链" width="100%">
+
+**按词元预算保留完整对话轮次，同时计入固定轮次依赖的历史消息。**
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
-</div>
-
-**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+## 一分钟试跑
 
 3 个词元的前缀加上 8 个词元的最新轮次刚好放得下。但最新轮次已固定且依赖更早的 5 个词元。完整保留需要 16 个词元，预算还差 5 个。
+
+在仓库根目录用 Python 3.11 或更高版本运行
 
 ```bash
 python turnsliceplanner.py examples/dependencies.json --json
 ```
 
 [输入](examples/dependencies.json) → [完整报告](examples/dependencies.report.json)，`REVIEW`，退出码 `1`。
+
+<img src="assets/concept.zh-CN.svg" alt="前缀与最新一轮合计 11 个词元。最新一轮依赖的历史轮次再占 5 个，最低可行预算为 16。" width="100%">
+
+> 把预算提高 5，或重新检查固定轮次及其依赖。当前方案只保留前缀，避免保留不完整的轮次。
+
+<details>
+<summary>查看 JSON 示例</summary>
 
 报告中的 `summary`
 
@@ -35,6 +38,8 @@ python turnsliceplanner.py examples/dependencies.json --json
 }
 ```
 
+</details>
+
 ## 如何确定满足依赖的切分点
 
 在轮次的 `depends_on` 中填写互不重复的**更早轮次 ID**。反向扫描找出所有保留轮次的前置项都在场的切分点，再选预算内最长的连续后缀。这可能比只计算词元多删几轮，额外舍弃的轮次列在 `details.dependency_drops`。
@@ -47,7 +52,9 @@ python turnsliceplanner.py examples/dependencies.json --json
 - 固定轮次被挤出窗口。
 - 前缀消耗全部词元预算。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · minimum_feasible_budget" width="100%">
+## 工作原理
+
+先预留前缀，再按完整轮次计算可保留的连续后缀。
 
 ## 快速开始
 
@@ -65,11 +72,7 @@ turnsliceplanner examples/clean.json --json
 turnsliceplanner examples/flagged.json
 ```
 
-<img src="assets/demo.zh-CN.svg" alt="TurnSlicePlanner 两组示例的终端输出及退出码 0 和 1" width="100%">
-
-## 工作原理
-
-先预留前缀，再按完整轮次计算可保留的连续后缀。
+<img src="assets/demo.zh-CN.svg" alt="TurnSlicePlanner 终端实录，clean.json 退出码 0，flagged.json 退出码 1" width="100%">
 
 ## 集成示例
 
@@ -287,6 +290,8 @@ python -m build
 欢迎提交可独立复现的缺陷与最小测试样例；请勿附带私有数据、密钥或敏感工件。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，仅用标准库，版本 0.1.0，0BSD" width="490">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

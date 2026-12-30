@@ -1,26 +1,29 @@
-<div align="center">
-
-<img src="assets/banner.svg" alt="TurnSlicePlanner · Keep the newest complete turns without splitting atomic tool blocks." width="100%">
-
-**Avoid keeping the answer to a turn whose context was already dropped.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
-
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/TurnSlicePlanner/actions/workflows/ci.yml)
+
+<img src="assets/banner.svg" alt="TurnSlicePlanner · Keep the whole conversation chain" width="100%">
+
+**Plan which complete conversation turns fit a token budget, including earlier turns required by pinned messages.**
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
-</div>
-
-**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+## One-minute demo
 
 The 3-token prefix and the 8-token latest turn fit exactly. But that pinned turn refers to an earlier 5-token turn. Keeping the whole exchange requires 16 tokens, five more than the budget.
+
+From the checkout with Python 3.11 or later
 
 ```bash
 python turnsliceplanner.py examples/dependencies.json --json
 ```
 
 [Input](examples/dependencies.json) → [Full report](examples/dependencies.report.json) · `REVIEW` · exit `1`.
+
+<img src="assets/concept.svg" alt="The prefix and latest turn use 11 tokens. The earlier turn they need adds 5, making 16 the minimum feasible budget." width="100%">
+
+> Raise the budget by five or review the pin and dependency. The current plan preserves only the prefix to avoid an incomplete turn.
+
+<details>
+<summary>Inspect the JSON example</summary>
 
 Reported `summary`
 
@@ -35,6 +38,8 @@ Reported `summary`
 }
 ```
 
+</details>
+
 ## How dependency-aware cuts work
 
 Use `depends_on` on a turn to list distinct **earlier turn IDs**. A reverse scan finds cuts that keep all prerequisites of retained turns. The planner chooses the longest such contiguous suffix that fits. A cut may therefore drop more turns than a token-only calculation. `details.dependency_drops` lists these additional omissions.
@@ -47,7 +52,9 @@ Pin required turns with `pinned: true`. The minimum budget includes all prerequi
 - A pinned turn falls out of context.
 - A prefix consumes the available tokens.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · minimum_feasible_budget" width="100%">
+## How it works
+
+Keep the newest complete turns without splitting atomic tool blocks.
 
 ## Quick start
 
@@ -65,11 +72,7 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 turnsliceplanner examples/flagged.json
 ```
 
-<img src="assets/demo.svg" alt="TurnSlicePlanner terminal output for both fixtures, exit codes 0 and 1" width="100%">
-
-## How it works
-
-Keep the newest complete turns without splitting atomic tool blocks.
+<img src="assets/demo.svg" alt="TurnSlicePlanner terminal runs, clean.json exits 0 and flagged.json exits 1" width="100%">
 
 ## Integration
 
@@ -287,6 +290,8 @@ python -m build
 Issues with reproducible counterexamples are welcome; please do not share private datasets, keys, or sensitive artifacts.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, standard library, v0.1.0, 0BSD" width="490">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

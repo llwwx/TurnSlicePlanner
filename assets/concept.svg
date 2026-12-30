@@ -1,40 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="344" viewBox="0 0 960 344" role="img" xml:lang="en">
-<title>TurnSlicePlanner · A tool result loses its call.</title>
-<rect x="0" y="0" width="960" height="344" fill="#0a1426" rx="18" stroke="none"/>
-<text x="32" y="43" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="23" font-weight="650" fill="#eff6ff" text-anchor="start">A tool result loses its call.</text>
-<text x="33" y="76" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="400" fill="#b7c8df" text-anchor="start">Compare the same report fields across the two example files.</text>
-<rect x="30" y="99" width="440" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="54" cy="128" r="5" fill="#6de6c4"/>
-<text x="72" y="134" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="650" fill="#6de6c4" text-anchor="start">PASS</text>
-<text x="448" y="134" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">clean.json</text>
-<rect x="49" y="149" width="400" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="51" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15.3" font-weight="500" fill="#b7c8df" text-anchor="start">minimum_feasible_budget</text>
-<text x="449" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">3</text>
-<rect x="52" y="191" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="52" y="191" width="74.25" height="4" fill="#6de6c4" rx="2" stroke="none"/>
-<text x="51" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">budget</text>
-<text x="449" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">11</text>
-<rect x="52" y="240" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="52" y="240" width="396.0" height="4" fill="#6de6c4" rx="2" stroke="none"/>
-<text x="51" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">prefix_tokens</text>
-<text x="449" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">3</text>
-<rect x="52" y="289" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="52" y="289" width="396.0" height="4" fill="#6de6c4" rx="2" stroke="none"/>
-<rect x="491" y="99" width="440" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="515" cy="128" r="5" fill="#ffbd7d"/>
-<text x="533" y="134" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="650" fill="#ffbd7d" text-anchor="start">REVIEW</text>
-<text x="909" y="134" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">flagged.json</text>
-<rect x="510" y="149" width="400" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="512" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15.3" font-weight="500" fill="#b7c8df" text-anchor="start">minimum_feasible_budget</text>
-<text x="910" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">16</text>
-<rect x="513" y="191" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="191" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
-<text x="512" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">budget</text>
-<text x="910" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">11</text>
-<rect x="513" y="240" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="240" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
-<text x="512" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">prefix_tokens</text>
-<text x="910" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">3</text>
-<rect x="513" y="289" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="289" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="438" viewBox="0 0 1200 438" role="img" aria-labelledby="title desc">
+<title id="title">Keep the whole conversation chain</title>
+<desc id="desc">The prefix and latest turn use 11 tokens. The earlier turn they need adds 5, making 16 the minimum feasible budget.</desc>
+<rect x="0.00" y="0.00" width="1200.00" height="438.00" rx="0" fill="#f2f0fc" stroke="none" stroke-width="1" />
+<text x="44.0" y="56.0" fill="#24203e" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="33.00" font-weight="680" text-anchor="start" letter-spacing="-0.7" xml:space="preserve" >Count the pinned turn and its dependency</text>
+<text x="1156.0" y="54.0" fill="#55526c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="16.00" font-weight="600" text-anchor="end" letter-spacing="1.7" xml:space="preserve" >dependencies.json</text>
+<path d="M44.00 83.00 L1156.00 83.00" fill="none" stroke="#c7c4d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="44.0" y="169.0" fill="#24203e" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="22.00" font-weight="620" text-anchor="start" letter-spacing="0" xml:space="preserve" >Prefix + latest</text>
+<rect x="260.00" y="138.00" width="144.00" height="46.00" rx="4" fill="#24203e" stroke="none" stroke-width="1" />
+<text x="332.0" y="167.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >sys   3</text>
+<rect x="407.00" y="138.00" width="193.00" height="46.00" rx="4" fill="#5848b2" stroke="none" stroke-width="1" />
+<text x="503.5" y="167.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >call  4</text>
+<rect x="603.00" y="138.00" width="193.00" height="46.00" rx="4" fill="#5848b2" stroke="none" stroke-width="1" />
+<text x="699.5" y="167.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >result  4</text>
+<text x="1148.0" y="169.0" fill="#24203e" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="24.00" font-weight="670" text-anchor="end" letter-spacing="0" xml:space="preserve" >11</text>
+<text x="44.0" y="247.0" fill="#24203e" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="22.00" font-weight="620" text-anchor="start" letter-spacing="0" xml:space="preserve" >Required</text>
+<rect x="260.00" y="216.00" width="144.00" height="46.00" rx="4" fill="#24203e" stroke="none" stroke-width="1" />
+<text x="332.0" y="245.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >sys   3</text>
+<rect x="407.00" y="216.00" width="193.00" height="46.00" rx="4" fill="#5848b2" stroke="none" stroke-width="1" />
+<text x="503.5" y="245.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >call  4</text>
+<rect x="603.00" y="216.00" width="193.00" height="46.00" rx="4" fill="#5848b2" stroke="none" stroke-width="1" />
+<text x="699.5" y="245.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >result  4</text>
+<rect x="799.00" y="216.00" width="242.00" height="46.00" rx="4" fill="#9e324d" stroke="none" stroke-width="1" />
+<text x="920.0" y="245.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >old  5</text>
+<text x="1148.0" y="247.0" fill="#9e324d" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="24.00" font-weight="670" text-anchor="end" letter-spacing="0" xml:space="preserve" >16</text>
+<text x="44.0" y="325.0" fill="#24203e" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="22.00" font-weight="620" text-anchor="start" letter-spacing="0" xml:space="preserve" >Retained</text>
+<rect x="260.00" y="294.00" width="144.00" height="46.00" rx="4" fill="#24203e" stroke="none" stroke-width="1" />
+<text x="332.0" y="323.8" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="20.00" font-weight="670" text-anchor="middle" letter-spacing="0" xml:space="preserve" >sys   3</text>
+<text x="1148.0" y="325.0" fill="#24203e" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="24.00" font-weight="670" text-anchor="end" letter-spacing="0" xml:space="preserve" >3</text>
+<path d="M798.00 105.00 L798.00 344.00" fill="none" stroke="#9e324d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<text x="811.0" y="121.0" fill="#9e324d" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="18.00" font-weight="620" text-anchor="start" letter-spacing="0" xml:space="preserve" >Budget 11</text>
+<rect x="0.00" y="370.00" width="1200.00" height="68.00" rx="0" fill="#24203e" stroke="none" stroke-width="1" />
+<text x="44.0" y="413.0" fill="#f2f0fc" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="21.00" font-weight="650" text-anchor="start" letter-spacing="0" xml:space="preserve" >Five more tokens are required to keep the pinned turn</text>
+<text x="1154.0" y="413.0" fill="#f2f0fc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Microsoft YaHei', monospace" font-size="19.00" font-weight="560" text-anchor="end" letter-spacing="0" xml:space="preserve" >minimum_feasible_budget  16</text>
 </svg>
