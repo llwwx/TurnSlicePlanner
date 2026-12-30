@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Keep the newest complete turns without splitting atomic tool blocks."""
 
 from __future__ import annotations
 
@@ -43,12 +43,30 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
 
 PROJECT = "TurnSlicePlanner"
 TAGLINE = "Keep the newest complete turns without splitting atomic tool blocks."
+
+
+def _closed_suffixes(turns, earliest):
+    """A cut is valid if every retained dependency is on its retained side."""
+    required = len(turns)
+    cuts = [required]
+    for index in range(len(turns) - 1, -1, -1):
+        required = min(required, earliest[index])
+        if required >= index:
+            cuts.append(index)
+    return cuts
 
 
 def analyze(data, base_dir):
@@ -70,13 +88,24 @@ def analyze(data, base_dir):
     prefix = rows(data, "prefix")
     fixed = total(prefix) if prefix else 0
     turns = []
-    turn_ids = set()
+    turn_ids = {}
+    earliest = []
+    dependencies = False
     for r in rows(data, "turns"):
         k = r["id"]
         p = r.get("pinned", False)
         if not isinstance(k, str) or not k or k in turn_ids or not isinstance(p, bool):
             raise ValueError("invalid turn")
-        turn_ids.add(k)
+        depends = r.get("depends_on", [])
+        if (
+            not isinstance(depends, list)
+            or any(not isinstance(d, str) or d not in turn_ids for d in depends)
+            or len(set(depends)) != len(depends)
+        ):
+            raise ValueError(f"{k}: depends_on must name distinct earlier turns")
+        dependencies |= "depends_on" in r
+        earliest.append(min((turn_ids[d] for d in depends), default=len(turns)))
+        turn_ids[k] = len(turns)
         turns.append((k, total(rows(r, "messages")), p))
     available = budget - fixed
     used = fixed
@@ -88,14 +117,19 @@ def analyze(data, base_dir):
                 break
             used += n
             cut = i
+    naive_cut = cut
+    cuts = _closed_suffixes(turns, earliest)
+    cut = min(index for index in cuts if index >= naive_cut)
+    used -= sum(n for _, n, _ in turns[naive_cut:cut])
     lost = [k for k, _, p in turns[:cut] if p]
     # A pinned turn must be retained with the entire newer suffix. Calculate
     # the minimum budget that makes the existing policy feasible, not just
     # the size of the discarded pinned message itself.
     earliest_pinned = next((i for i, (_, _, p) in enumerate(turns) if p), len(turns))
-    minimum_budget = fixed + sum(n for _, n, _ in turns[earliest_pinned:])
+    required_cut = max(index for index in cuts if index <= earliest_pinned)
+    minimum_budget = fixed + sum(n for _, n, _ in turns[required_cut:])
     ok = fixed <= budget and not lost
-    return report(
+    result = report(
         ok,
         {
             "budget": budget,
@@ -116,6 +150,11 @@ def analyze(data, base_dir):
             "feasible": ok,
         },
     )
+    if dependencies:
+        lost_dependents = [key for key, _, _ in turns[naive_cut:cut]]
+        result["summary"]["dependency_drops"] = len(lost_dependents)
+        result["details"]["dependency_drops"] = lost_dependents
+    return result
 
 
 def main(argv=None):
@@ -129,12 +168,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

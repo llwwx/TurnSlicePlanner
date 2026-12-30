@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "budget": 11,
+    "prefix_tokens": 3,
+    "used_tokens": 3,
+    "retained_turns": 0,
+    "dropped_turns": 2,
+    "dependency_drops": 1
+  },
+  "details": {
+    "retained": [],
+    "dropped": [
+      "old",
+      "latest"
+    ],
+    "retained_message_ids": [
+      "sys"
+    ],
+    "lost_pinned": [
+      "latest"
+    ],
+    "prefix_overflow": 0,
+    "minimum_feasible_budget": 16,
+    "additional_tokens_needed": 5,
+    "feasible": false,
+    "dependency_drops": [
+      "latest"
+    ]
+  }
+}

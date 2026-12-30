@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="TurnSlicePlanner · Keep the newest complete turns without splitting atomic tool blocks." width="100%">
 
-**Keep the newest complete turns without splitting atomic tool blocks.**
+**Avoid keeping the answer to a turn whose context was already dropped.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,35 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+The 3-token prefix and the 8-token latest turn fit exactly. But that pinned turn refers to an earlier 5-token turn. Keeping the whole exchange requires 16 tokens, five more than the budget.
+
+```bash
+python turnsliceplanner.py examples/dependencies.json --json
+```
+
+[Input](examples/dependencies.json) → [Full report](examples/dependencies.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{
+  "budget": 11,
+  "prefix_tokens": 3,
+  "used_tokens": 3,
+  "retained_turns": 0,
+  "dropped_turns": 2,
+  "dependency_drops": 1
+}
+```
+
+## How dependency-aware cuts work
+
+Use `depends_on` on a turn to list distinct **earlier turn IDs**. A reverse scan finds cuts that keep all prerequisites of retained turns. The planner chooses the longest such contiguous suffix that fits. A cut may therefore drop more turns than a token-only calculation. `details.dependency_drops` lists these additional omissions.
+
+Pin required turns with `pinned: true`. The minimum budget includes all prerequisites, intervening turns and newer turns. Without a pin, dropping every turn may be feasible. The permanent prefix still counts. Dependencies are explicit and never inferred from message text.
 
 ## Why TurnSlicePlanner?
 

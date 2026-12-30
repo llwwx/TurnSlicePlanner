@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="TurnSlicePlanner · 在预算内保留最长完整对话后缀，不拆分工具调用原子轮次" width="100%">
 
-**在预算内保留最长完整对话后缀，不拆分工具调用原子轮次**
+**裁剪对话时，避免留下依赖已删除上下文的回答。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,35 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+3 个词元的前缀加上 8 个词元的最新轮次刚好放得下。但最新轮次已固定且依赖更早的 5 个词元。完整保留需要 16 个词元，预算还差 5 个。
+
+```bash
+python turnsliceplanner.py examples/dependencies.json --json
+```
+
+[输入](examples/dependencies.json) → [完整报告](examples/dependencies.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{
+  "budget": 11,
+  "prefix_tokens": 3,
+  "used_tokens": 3,
+  "retained_turns": 0,
+  "dropped_turns": 2,
+  "dependency_drops": 1
+}
+```
+
+## 如何确定满足依赖的切分点
+
+在轮次的 `depends_on` 中填写互不重复的**更早轮次 ID**。反向扫描找出所有保留轮次的前置项都在场的切分点，再选预算内最长的连续后缀。这可能比只计算词元多删几轮，额外舍弃的轮次列在 `details.dependency_drops`。
+
+需强制保留的轮次应设 `pinned: true`。最小预算包括全部前置轮次、中间轮次与更晚的轮次。没有固定轮次时，舍弃所有轮次也可能可行。永久前缀仍计入预算。依赖由调用方声明，工具不根据消息文字推断。
 
 ## 为什么用 TurnSlicePlanner
 
